@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Shopper Segments</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--surf:#fff;--ink:#12203a;--mute:#5b6b85;--line:#d9e1ec;--c0:#0f766e;--c1:#b45309;--c2:#3730a3;--t0:#d9f2ee;--t1:#fbe9d2;--t2:#e3e2fb;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--surf:#16223a;--ink:#e8eef8;--mute:#93a3bd;--line:#2a3a58;--c0:#34d1c0;--c1:#f0a64b;--c2:#9d9bff;--t0:#12363a;--t1:#3a2a14;--t2:#25255a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--surf:#16223a;--ink:#e8eef8;--mute:#93a3bd;--line:#2a3a58;--c0:#34d1c0;--c1:#f0a64b;--c2:#9d9bff;--t0:#12363a;--t1:#3a2a14;--t2:#25255a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:700}header p{margin:8px 0 0;color:var(--mute);max-width:52ch}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{font-size:20px;margin-bottom:4px}.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500}
+.chip:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.f{margin-bottom:16px}.f label{display:flex;justify-content:space-between;font-size:14px;font-weight:500;margin-bottom:6px}
+.f output{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--seg,var(--c2))}
+.hero{border-radius:12px;padding:22px;background:var(--tint);transition:background .3s}
+.hero .tag{font-size:14px;font-weight:700;color:var(--seg)}
+.hero h2{font-size:clamp(28px,4vw,40px);margin:4px 0 8px;color:var(--ink)}
+.hero p{margin:0;max-width:60ch}
+.meter{display:flex;gap:6px;margin-top:16px}
+.meter div{flex:1}.meter i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i b{display:block;height:100%;width:0;transition:width .4s}.meter span{font-size:12px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.acts div{border-left:3px solid var(--seg);padding:2px 0 2px 12px;font-size:14px}.acts strong{display:block}
+.map{margin-top:20px}svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.seg{border-top:5px solid var(--sc)}.seg h3{font-size:22px}.seg .n{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.seg dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}.seg dt{color:var(--mute)}.seg dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:13px;margin-top:24px}
+.theme{background:var(--surf);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
+</style></head><body><div class="wrap">
+<header><div><h1>Who’s shopping with us?</h1><p>Describe a customer and the model places them in one of three segments, with the next step that fits them.</p></div><button class="theme" id="theme" aria-label="Toggle dark mode">Dark mode</button></header>
+<div class="grid">
+<section class="card" aria-label="Customer details"><h2>Customer details</h2><p class="sub">Move the sliders or start from a sample.</p>
+<div class="presets" id="presets"></div><div id="form"></div></section>
+<section class="card" aria-live="polite"><div class="hero" id="hero"></div>
+<div class="acts" id="acts"></div>
+<div class="map"><h2 style="font-size:17px;margin-bottom:8px">Where they sit among 2,236 customers</h2><svg id="svg" viewBox="0 0 600 320" role="img" aria-label="Scatter plot of income against spending by segment"></svg>
+<div class="legend" id="legend"></div></div></section></div>
+<h2 style="margin-top:32px;font-size:26px">The three segments</h2>
+<div class="segs" id="segs"></div>
+<p class="note">Model: K-Means (k = 3) on income, total spending, total purchases, recency, children at home and monthly web visits, trained on your cleaned customer_segmentation.csv after dropping duplicates and extreme income outliers. Runs entirely in your browser.</p>
+</div>
+<script>
+const M={"features": ["Income", "TotalSpending", "TotalPurchases", "Recency", "TotalChildren", "NumWebVisitsMonth"], "mean": [51952.61404293381, 605.9865831842576, 12.546511627906977, 49.116279069767444, 0.9508050089445438, 5.318872987477639], "scale": [21406.678420028104, 601.7305557442071, 7.204965081145549, 28.950807758603357, 0.7520361600015426, 2.426342790718524], "centroids": [[0.3944, 0.3546, 0.7747, -0.0572, 0.2188, 0.0815], [-0.806, -0.8202, -0.8778, 0.0169, 0.3997, 0.5216], [1.226, 1.3051, 0.9092, 0.0346, -1.1192, -1.2088]], "profile": {"0": {"Income": 60394.9, "TotalSpending": 819.4, "TotalPurchases": 18.1, "Recency": 47.5, "TotalChildren": 1.1, "NumWebVisitsMonth": 5.5, "n": 633, "resp": 0.13}, "1": {"Income": 34698.1, "TotalSpending": 112.5, "TotalPurchases": 6.2, "Recency": 49.6, "TotalChildren": 1.3, "NumWebVisitsMonth": 6.6, "n": 1090, "resp": 0.1}, "2": {"Income": 78197.0, "TotalSpending": 1391.3, "TotalPurchases": 19.1, "Recency": 50.1, "TotalChildren": 0.1, "NumWebVisitsMonth": 2.4, "n": 513, "resp": 0.28}}, "n": 2236},PTS=[[14661,26,1],[17144,47,1],[70566,757,0],[61996,1230,0],[52614,990,0],[21840,27,1],[16185,106,1],[69661,834,2],[80995,1482,2],[56129,660,0],[62670,825,0],[61839,1895,0],[71952,1443,2],[31353,31,1],[79607,1923,2],[67716,1016,0],[85696,1313,2],[19656,84,1],[6560,373,1],[72063,758,0],[30390,80,1],[36790,66,1],[79244,1216,2],[35196,497,1],[72335,2092,2],[25721,34,1],[26228,25,1],[77142,990,2],[43815,79,1],[63810,1371,0],[7500,15,1],[14045,20,1],[50943,46,1],[40442,169,1],[63915,789,0],[54162,42,1],[51381,21,1],[82170,1908,2],[82347,1853,2],[27803,176,1],[62535,398,0],[28427,52,1],[57912,916,0],[56962,411,0],[58554,586,0],[76542,1483,2],[23477,147,1],[26091,89,1],[75484,1159,0],[66303,1286,0],[73687,1627,2],[51381,450,1],[56796,1001,0],[27100,37,1],[45072,284,1],[15716,92,1],[79761,605,0],[42731,244,1],[54880,795,0],[22390,26,1],[37406,17,1],[46610,467,0],[66565,1065,0],[29819,39,1],[81380,1893,2],[92491,2034,2],[40451,49,1],[76234,907,0],[30168,279,1],[92556,1263,2],[29672,25,1],[47821,47,1],[69882,1478,2],[31880,15,1],[32871,43,1],[41452,16,1],[70337,576,2],[10404,43,1],[68126,1820,0],[29435,180,1],[60152,943,0],[37760,317,1],[68743,2074,2],[45837,373,1],[57100,409,0],[46891,183,1],[19414,32,1],[70287,1093,2],[65526,506,0],[64100,546,0],[35701,46,1],[82571,1686,2],[29672,25,1],[47025,415,0],[55801,527,0],[34824,23,1],[81051,1501,2],[25008,34,1],[75507,1440,2],[50898,859,0],[18690,60,1],[49669,326,1],[75012,1027,2],[54414,211,1],[60905,392,0],[78939,1507,2],[40304,57,1],[30396,34,1],[38557,145,1],[63693,1150,0],[51381,45,1],[40590,258,1],[40211,87,1],[61180,704,0],[72635,981,2],[60504,526,0],[34824,23,1],[46998,377,1],[45759,68,1],[38578,73,1],[42000,653,0],[88325,1623,2],[29791,20,1],[59481,461,0],[55635,590,0],[51381,1564,2],[28587,78,1],[25315,54,1],[29604,53,1],[74268,892,2],[52190,77,1],[36443,138,1],[79689,1315,2],[71855,1141,2],[23536,10,1],[60482,507,0],[41551,279,1],[26290,77,1],[30828,56,1],[46681,425,0],[41986,63,1],[51766,275,1],[61905,231,0],[55158,418,0],[57333,1662,0],[37284,23,1],[38961,70,1],[22123,102,1],[27242,106,1],[33697,28,1],[64590,1338,2],[47703,655,0],[7500,100,1],[26997,434,1],[53378,793,0],[15759,17,1],[31605,125,1],[54603,227,1],[32218,93,1],[86857,2114,2],[54072,39,1],[89120,1924,2],[61074,1102,0],[31928,72,1],[70643,1828,2],[34469,62,1],[34445,839,0],[20180,137,1],[64108,1099,0],[37760,317,1],[36301,78,1],[83829,1862,2],[53201,415,0],[68281,1655,2],[74293,1127,2],[54466,16,1],[84460,523,2],[54984,358,0],[55517,633,0],[25965,74,1],[52845,936,0],[81657,1097,2],[79632,1113,2],[85693,1169,0],[62568,953,0],[41039,467,0],[36283,29,1],[26759,59,1],[43482,88,1],[72570,1089,2],[26877,268,1],[81702,1633,2],[15287,31,1],[48178,254,1],[46524,177,1],[81246,1379,2],[18701,44,1],[36317,133,1],[54252,264,1],[65352,405,0],[24711,58,1],[35544,67,1],[55239,779,0],[36262,426,1],[52413,910,0],[54006,581,0],[54809,174,1],[35684,30,1],[22634,96,1],[90638,2525,2],[40246,13,1],[46149,362,0],[58646,140,1],[75315,841,2],[47352,319,1],[35523,66,1],[94871,1078,0],[40521,21,1],[74637,1650,2],[59041,96,1],[65685,769,0],[67911,976,0],[34633,15,1],[60474,1180,0],[33039,78,1],[48070,504,0],[50388,372,0],[75251,1890,2],[90933,1685,2],[80011,1395,2],[75342,563,0],[70379,860,0],[63972,1269,0],[14515,96,1],[81929,2053,2],[46374,446,0],[75922,1295,2],[85072,1423,2],[33279,16,1],[54809,174,1],[27038,107,1],[48948,902,0],[57338,237,1],[51141,157,1],[80950,1213,2],[43057,266,1],[71367,777,2],[25818,28,1],[80910,756,2],[31535,51,1],[17459,69,1],[31626,86,1],[29760,165,1],[41728,55,1],[57959,868,0],[73356,1512,2],[36130,488,0],[79456,1401,2],[41003,601,0],[28457,205,1],[35791,35,1],[39922,156,1],[87771,1957,2],[56242,971,0],[25509,101,1],[16248,57,1],[21359,48,1],[41335,187,1],[69389,797,0],[16005,103,1],[36634,335,1],[15315,64,1],[79803,868,2],[70617,1280,2],[75127,833,2],[60554,811,0],[70091,1161,0],[77870,1815,0],[40794,434,1],[62994,312,0],[38680,79,1],[91065,1474,2],[69267,1635,2],[32889,55,1],[72903,2013,2],[27190,18,1],[14421,16,1],[84219,1198,2],[76081,1033,2],[92859,2077,2],[87305,1152,2],[70356,1706,2],[30675,62,1],[64090,797,0],[27733,57,1],[44375,301,1],[11012,84,1],[51267,270,1],[19514,69,1],[62466,889,0],[16581,24,1],[53154,158,1],[61923,126,1],[28087,112,1],[49413,304,1],[65968,495,0],[77297,789,2],[58330,1064,0],[40689,444,1],[52854,116,1],[48192,1526,0],[61559,530,0],[30772,20,1],[27213,70,1],[75759,2486,2],[80360,2231,2],[58494,396,0],[33996,71,1],[74918,2047,2],[38853,45,1],[26850,63,1],[78041,1319,2],[26646,53,1],[43020,223,1],[50616,67,1],[36736,17,1],[27071,35,1],[80134,1378,2],[86836,557,2],[61798,463,0],[22434,58,1],[42386,100,1],[62637,185,0],[37697,84,1],[77882,818,2],[37368,30,1],[57744,411,0],[42000,653,0],[46931,78,1],[30351,46,1],[51111,55,1],[33228,71,1],[51381,124,1],[38725,45,1],[69401,690,0],[71853,1149,2],[56534,815,0],[32303,39,1],[30538,367,1],[72309,1931,2]];
+const S=[
+{name:"Loyal regulars",short:"Regulars",line:"Steady shoppers with solid income who buy often across channels. They respond to rewards more than to discounts.",acts:[["Reward the habit","Points or tiered perks for repeat purchases."],["Cross-sell","Suggest wine and meat bundles to lift basket size."],["Keep them close","Early access to new products by email."]]},
+{name:"Budget browsers",short:"Browsers",line:"Lower income, frequent web visits, few purchases. They look a lot and spend carefully, often with children at home.",acts:[["Lead with price","Deal alerts and family-size offers."],["Convert visits","Retarget abandoned carts with a small incentive."],["Build the basket","Free-delivery thresholds just above their usual spend."]]},
+{name:"Premium spenders",short:"Premium",line:"High income, big baskets, rarely with children at home. They buy wine and meat in volume and answer campaigns most often.",acts:[["Invite, don’t discount","Private tastings and premium ranges."],["Run campaigns here","They accepted offers about twice as often as the others."],["Protect the relationship","A named contact and priority service."]]}];
+const col=i=>`var(--c${i})`,tint=i=>`var(--t${i})`;
+const F=[
+{k:"Income",l:"Yearly income",min:5000,max:150000,step:1000,f:v=>"$"+(+v).toLocaleString("en-US")},
+{k:"TotalSpending",l:"Total spending",min:0,max:2500,step:10,f:v=>"$"+(+v).toLocaleString("en-US")},
+{k:"TotalPurchases",l:"Total purchases",min:0,max:45,step:1,f:v=>v},
+{k:"Recency",l:"Days since last purchase",min:0,max:99,step:1,f:v=>v},
+{k:"TotalChildren",l:"Children at home",min:0,max:3,step:1,f:v=>v},
+{k:"NumWebVisitsMonth",l:"Web visits per month",min:0,max:20,step:1,f:v=>v}];
+const P={"Premium family-free":[85000,1500,20,30,0,2],"Weekly regular":[62000,820,18,45,1,5],"Careful browser":[32000,90,5,60,2,7]};
+const $=id=>document.getElementById(id);let cur={};
+function classify(x){const z=M.features.map((f,i)=>(x[f]-M.mean[i])/M.scale[i]);
+const d=M.centroids.map(c=>Math.sqrt(c.reduce((s,v,i)=>s+(v-z[i])**2,0)));
+const e=d.map(v=>Math.exp(-v)),t=e.reduce((a,b)=>a+b);const p=e.map(v=>v/t);
+return{id:d.indexOf(Math.min(...d)),p}}
+$("form").innerHTML=F.map(f=>`<div class="f"><label for="${f.k}">${f.l}<output id="o_${f.k}"></output></label><input type="range" id="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}"></div>`).join("");
+$("presets").innerHTML=Object.keys(P).map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join("");
+$("segs").innerHTML=S.map((s,i)=>{const p=M.profile[i];return`<article class="card seg" style="--sc:${col(i)}"><h3>${s.name}</h3><div class="n">${p.n.toLocaleString("en-US")} customers, ${Math.round(p.n/M.n*100)}% of base</div><dl><dt>Average income</dt><dd>$${Math.round(p.Income).toLocaleString("en-US")}</dd><dt>Average spending</dt><dd>$${Math.round(p.TotalSpending).toLocaleString("en-US")}</dd><dt>Purchases</dt><dd>${p.TotalPurchases}</dd><dt>Children at home</dt><dd>${p.TotalChildren}</dd><dt>Accepted last campaign</dt><dd>${Math.round(p.resp*100)}%</dd></dl></article>`}).join("");
+$("legend").innerHTML=S.map((s,i)=>`<span><i style="background:${col(i)}"></i>${s.name}</span>`).join("")+`<span><i style="border:2px solid var(--ink)"></i>This customer</span>`;
+const X=v=>40+Math.min(v,150000)/150000*540,Y=v=>290-Math.min(v,2500)/2500*270;
+function draw(x){let g=[0,50000,100000,150000].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="20" y2="290" stroke="var(--line)"/><text x="${X(v)}" y="310" font-size="11" text-anchor="middle" fill="var(--mute)">$${v/1000}k</text>`).join("")+[0,1000,2000].map(v=>`<line x1="40" x2="580" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="34" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mute)">$${v}</text>`).join("");
+g+=PTS.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.2" fill="${col(p[2])}" opacity=".55"/>`).join("");
+g+=`<line x1="${X(x.Income)}" x2="${X(x.Income)}" y1="20" y2="290" stroke="var(--ink)" stroke-dasharray="3 4"/><line x1="40" x2="580" y1="${Y(x.TotalSpending)}" y2="${Y(x.TotalSpending)}" stroke="var(--ink)" stroke-dasharray="3 4"/><circle cx="${X(x.Income)}" cy="${Y(x.TotalSpending)}" r="9" fill="var(--surf)" stroke="var(--ink)" stroke-width="3"/>`;
+$("svg").innerHTML=g}
+function update(){F.forEach(f=>{cur[f.k]=+$(f.k).value;$("o_"+f.k).textContent=f.f($(f.k).value)});
+const r=classify(cur),s=S[r.id];document.documentElement.style.setProperty("--seg",col(r.id));
+const hero=$("hero");hero.style.setProperty("--seg",col(r.id));hero.style.setProperty("--tint",tint(r.id));
+hero.innerHTML=`<div class="tag">Predicted segment</div><h2>${s.name}</h2><p>${s.line}</p><div class="meter">${S.map((q,i)=>`<div><i><b style="width:${Math.round(r.p[i]*100)}%;background:${col(i)}"></b></i><span>${q.short} ${Math.round(r.p[i]*100)}%</span></div>`).join("")}</div>`;
+$("acts").style.setProperty("--seg",col(r.id));
+$("acts").innerHTML=s.acts.map(a=>`<div><strong>${a[0]}</strong>${a[1]}</div>`).join("");draw(cur)}
+function load(v){F.forEach((f,i)=>$(f.k).value=v[i]);update()}
+F.forEach(f=>$(f.k).addEventListener("input",update));
+$("presets").addEventListener("click",e=>{const n=e.target.dataset.n;if(n)load(P[n])});
+$("theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=d?"light":"dark";$("theme").textContent=d?"Dark mode":"Light mode"};
+load(P["Weekly regular"]);
+</script></body></html>
